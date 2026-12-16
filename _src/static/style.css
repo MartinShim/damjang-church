@@ -309,6 +309,25 @@ a.card:hover { border-color: var(--blue); }
 .resolutions p + p { margin-top: 8px; }
 .meeting-foot { background: var(--soft); padding: 22px 36px; font-size: 15px; color: var(--ink-2); }
 
+.ev-filters { margin-bottom: 44px; }
+.ev-list { display: grid; gap: 16px; }
+.event { display: grid; grid-template-columns: 92px 1fr; gap: 28px; background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px 28px; }
+.event[hidden], .ev-year[hidden] { display: none; }
+.ev-date { text-align: center; border-right: 1px solid var(--line); padding-right: 24px; align-self: start; }
+.ev-date .m { display: block; font-size: 14px; font-weight: 700; color: var(--blue-d); }
+.ev-date .d { display: block; font-family: var(--en); font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+.ev-date .y { display: block; font-family: var(--en); font-size: 12.5px; color: var(--mute); }
+.ev-body h3 { font-size: 21px; font-weight: 900; letter-spacing: -.02em; margin: 10px 0 10px; }
+.ev-meta { display: grid; grid-template-columns: 44px 1fr; row-gap: 4px; font-size: 14.5px; margin-bottom: 10px; }
+.ev-meta dt { color: var(--blue-d); font-weight: 700; }
+.ev-meta dd { color: var(--ink-2); }
+.ev-items li { position: relative; padding-left: 14px; color: var(--mute); font-size: 14.5px; line-height: 1.85; }
+.ev-items li::before { content: ""; position: absolute; left: 2px; top: .8em; width: 4px; height: 4px; border-radius: 50%; background: var(--blue); }
+.event .go { display: inline-block; margin-top: 12px; font-weight: 700; color: var(--blue-d); text-decoration: none; font-size: 14.5px; }
+.ev-year + .ev-year { margin-top: 28px; }
+.ev-year .archive-month { margin-top: 0; }
+.ev-year > .event + .event { margin-top: 16px; }
+
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--line); padding: 48px 0 36px; }
 .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 32px; }
@@ -380,6 +399,9 @@ a.card:hover { border-color: var(--blue); }
   .summary-grid .card p { text-align: left; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
   .meeting-head { padding: 26px 22px; }
+  .event { grid-template-columns: 64px 1fr; gap: 16px; padding: 20px 18px; }
+  .ev-date { padding-right: 14px; }
+  .ev-date .d { font-size: 30px; }
   .meeting-head h3 { font-size: 24px; }
   .meeting-grid { padding: 26px 22px; }
   .meeting-meta { grid-template-columns: 80px 1fr; }

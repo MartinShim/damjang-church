@@ -32,6 +32,7 @@ NAV = [
 ]
 
 e = html.escape
+e_ = html.escape
 
 
 def read(path):
@@ -278,6 +279,72 @@ def news_body(b, root, title_html, sub_html, extra=""):
            sched=r_schedule(b), book=r_book(b), devotion=r_devotion(b), extra=extra)
 
 
+
+# ---------- 행사 ----------
+EVENT_CATS = ["공동의회", "캠프·수련회", "교육·세미나", "절기 행사"]
+WEEK = "월화수목금토일"
+
+
+def ev_date(e):
+    d1 = date.fromisoformat(e["start"])
+    s = "%d년 %d월 %d일(%s)" % (d1.year, d1.month, d1.day, WEEK[d1.weekday()])
+    if e.get("end") and e["end"] != e["start"]:
+        d2 = date.fromisoformat(e["end"])
+        s += " ~ " + ("%d월 " % d2.month if d2.month != d1.month or d2.year != d1.year else "") + "%d일(%s)" % (d2.day, WEEK[d2.weekday()])
+    return s
+
+
+def r_event(e, root):
+    d1 = date.fromisoformat(e["start"])
+    meta = [("일시", ev_date(e) + (" " + e["time"] if e.get("time") else ""))]
+    if e.get("place"): meta.append(("장소", e["place"]))
+    if e.get("audience"): meta.append(("대상", e["audience"]))
+    meta_html = "".join("<dt>%s</dt><dd>%s</dd>" % (k, e_(v)) for k, v in meta)
+    items = "".join("<li>%s</li>" % e_(x) for x in e.get("items", []))
+    more = '<a class="go" href="%sevents/%s.html">자세히 보기 →</a>' % (root, e["id"]) if e.get("detail") else ""
+    return """<article class="event" data-cat="%s" data-end="%s" data-year="%d">
+  <div class="ev-date"><span class="m">%d월</span><span class="d">%d</span><span class="y">%d</span></div>
+  <div class="ev-body">
+    <span class="pill%s">%s</span>
+    <h3>%s</h3>
+    <dl class="ev-meta">%s</dl>
+    %s
+    %s
+  </div>
+</article>""" % (e["category"], e.get("end") or e["start"], d1.year, d1.month, d1.day, d1.year,
+                 "" if e["category"] == "공동의회" else " green", e_(e["category"]), e_(e["title"]),
+                 meta_html, ('<ul class="ev-items">%s</ul>' % items) if items else "", more)
+
+
+def r_events_page(events, today, root=""):
+    upcoming = sorted([e for e in events if (e.get("end") or e["start"]) >= today.isoformat()], key=lambda e: e["start"])
+    past = sorted([e for e in events if (e.get("end") or e["start"]) < today.isoformat()], key=lambda e: e["start"], reverse=True)
+    filters = '<button type="button" data-filter="all" aria-pressed="true">전체</button>' + "".join(
+        '<button type="button" data-filter="%s" aria-pressed="false">%s</button>' % (c, c) for c in EVENT_CATS)
+    up_html = "\n".join(r_event(e, root) for e in upcoming) or '<p class="empty-note">예정된 행사가 없습니다.</p>'
+    years = {}
+    for e in past:
+        years.setdefault(e["start"][:4], []).append(e)
+    past_html = "\n".join('<div class="ev-year" data-year="%s"><h3 class="archive-month">%s년</h3>\n%s\n</div>' % (y, y, "\n".join(r_event(e, root) for e in years[y]))
+                          for y in sorted(years, reverse=True))
+    return """<section class="sec">
+  <div class="wrap">
+    <div class="filters ev-filters" role="group" aria-label="행사 분류">%s</div>
+    <div class="sec-head"><div><p class="lbl">Upcoming</p><h2 class="title">다가오는 행사</h2></div></div>
+    <div class="ev-list" id="ev-upcoming">
+%s
+    </div>
+  </div>
+</section>
+<section class="sec soft">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="lbl">Past Events</p><h2 class="title">지난 행사</h2></div></div>
+    <div class="ev-list" id="ev-past">
+%s
+    </div>
+  </div>
+</section>""" % (filters, up_html, past_html)
+
 def build():
     global ASSETS
     ASSETS = {}
@@ -286,6 +353,7 @@ def build():
     bulletins.sort(key=lambda b: b["date"], reverse=True)
     latest = bulletins[0]
     sermons = json.loads(read(os.path.join(SRC, "data", "sermons.json")))
+    events = [json.loads(read(p)) for p in glob.glob(os.path.join(SRC, "data", "events", "*.json"))]
 
     # 설교 목록에 주보의 설교 요약을 영상 ID로 연결
     by_video = {b["sermon"]["youtube"]: b for b in bulletins if b["sermon"].get("youtube")}
@@ -309,6 +377,8 @@ def build():
         if fname == "worship.html":
             body = body.replace("{{ORDER_DATE}}", "%s 주보 기준" % ko_date(latest["date"]))
             body = body.replace("{{ORDER}}", r_order(latest, "news.html"))
+        if fname == "events.html":
+            body = body.replace("{{EVENTS}}", r_events_page(events, date.today()))
         if fname == "news.html":
             others = [b for b in bulletins if b is not latest]
             extra = ""
@@ -344,6 +414,29 @@ def build():
               page(body, "교회소식 (%s) | 담장너머교회" % ko_date(b["date"]),
                    "담장너머교회 교회소식 (%s) — 교회 소식, 일정, 예배 순서, 설교" % ko_date(b["date"]), "news.html", "../"))
 
+    # 행사 상세 페이지 (detail: true 인 행사)
+    for ev in events:
+        if not ev.get("detail"):
+            continue
+        frag = read(os.path.join(SRC, "data", "events", ev["id"] + ".html"))
+        body = """<section class="page-title">
+  <div class="wrap">
+    <div>
+      <div class="bars"><i></i><i></i></div>
+      <p class="lbl">Events · %s</p>
+      <h1>%s</h1>
+      <div class="pt-sub">%s<div class="btns" style="margin-top:18px"><a class="btn" href="../events.html">행사 목록으로</a></div></div>
+    </div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+%s
+  </div>
+</section>""" % (e_(ev["category"]), e_(ev["title"]), ev_date(ev), frag)
+        write(os.path.join(ROOT, "events", ev["id"] + ".html"),
+              page(body, "%s | 담장너머교회" % ev["title"], "담장너머교회 %s" % ev["title"], "events.html", "../"))
+
     # 지난 주보 목록
     groups = {}
     for b in bulletins:
@@ -370,7 +463,7 @@ def build():
     write(os.path.join(ROOT, "bulletins", "index.html"),
           page(body, "지난 주보 | 담장너머교회", "담장너머교회 지난 주보 모음", "news.html", "../"))
 
-    print("주보 %d개, 설교 %d개 → 빌드 완료 (최신 주보 %s)" % (len(bulletins), len(sermons), latest["date"]))
+    print("주보 %d개, 설교 %d개, 행사 %d개 → 빌드 완료 (최신 주보 %s)" % (len(bulletins), len(sermons), len(events), latest["date"]))
 
 
 if __name__ == "__main__":

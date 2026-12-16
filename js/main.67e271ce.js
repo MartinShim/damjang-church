@@ -123,3 +123,55 @@ function seriesLabel(s) {
   list.forEach(function (s, i) { if (s.id === want) start = i; });
   select(start, false);
 })();
+
+// 행사 페이지: 지난 날짜 행사는 '지난 행사'로 옮기고, 분류 버튼으로 거르기
+(function () {
+  var up = document.getElementById("ev-upcoming");
+  var past = document.getElementById("ev-past");
+  if (!up || !past) return;
+  var d = new Date();
+  var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+  Array.prototype.slice.call(up.querySelectorAll(".event")).reverse().forEach(function (ev) {
+    if (ev.dataset.end >= today) return;
+    var y = ev.dataset.year;
+    var group = past.querySelector('.ev-year[data-year="' + y + '"]');
+    if (!group) {
+      group = document.createElement("div");
+      group.className = "ev-year";
+      group.dataset.year = y;
+      group.innerHTML = '<h3 class="archive-month">' + y + "년</h3>";
+      past.insertBefore(group, past.firstChild);
+    }
+    group.insertBefore(ev, group.children[1] || null);
+  });
+
+  var emptyUp = document.createElement("p");
+  emptyUp.className = "empty-note";
+  emptyUp.textContent = "예정된 행사가 없습니다.";
+
+  function apply(f) {
+    [up, past].forEach(function (box) {
+      box.querySelectorAll(".event").forEach(function (ev) {
+        ev.hidden = f !== "all" && ev.dataset.cat !== f;
+      });
+    });
+    past.querySelectorAll(".ev-year").forEach(function (g) {
+      g.hidden = !g.querySelector(".event:not([hidden])");
+    });
+    var anyUp = up.querySelector(".event:not([hidden])");
+    var note = up.querySelector(".empty-note");
+    if (!anyUp && !note) up.appendChild(emptyUp);
+    if (anyUp && note) note.remove();
+  }
+
+  document.querySelectorAll(".ev-filters button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll(".ev-filters button").forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      apply(b.dataset.filter);
+    });
+  });
+  apply("all");
+})();
