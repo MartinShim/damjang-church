@@ -28,6 +28,7 @@ NAV = [
     ("worship.html", "예배와 모임"),
     ("news.html", "교회 소식"),
     ("sermons.html", "설교"),
+    ("events.html", "행사"),
 ]
 
 e = html.escape

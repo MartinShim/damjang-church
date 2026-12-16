@@ -283,6 +283,32 @@ a.card:hover { border-color: var(--blue); }
 .page-title .pager { margin-top: 4px; }
 .passage-l { font-size: 20px; font-weight: 700; color: var(--blue-d); margin: 4px 0 22px; }
 
+/* ---------- Events ---------- */
+.meeting { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: #fff; }
+.meeting-head { background: var(--navy); color: #fff; padding: 32px 36px; }
+.meeting-head .pill { background: rgba(255,255,255,.14); color: #cfe2f5; }
+.meeting-head h3 { font-size: 30px; font-weight: 900; letter-spacing: -.03em; margin: 12px 0 4px; }
+.meeting-date { color: #c7d3e3; font-size: 15.5px; }
+.meeting-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; padding: 36px; }
+.meeting h4 { font-size: 19px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 14px; }
+.meeting h4 small { font-size: 13px; font-weight: 500; color: var(--mute); margin-left: 6px; }
+.meeting-meta { display: grid; grid-template-columns: 92px 1fr; border-top: 2px solid var(--navy); margin-bottom: 36px; }
+.meeting-meta dt, .meeting-meta dd { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.meeting-meta dt { font-weight: 700; color: var(--blue-d); }
+.meeting-meta dd { color: var(--ink-2); }
+.report { border-top: 2px solid var(--navy); }
+.report li { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink-2); }
+.report li b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 2px; }
+.resolutions { border-top: 2px solid var(--navy); }
+.resolutions > li { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.res-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.res-head .n { font-family: var(--en); font-weight: 800; color: var(--blue); font-size: 14px; }
+.res-head b { font-size: 17.5px; font-weight: 900; letter-spacing: -.02em; }
+.res-head .pill { margin-left: auto; font-size: 12px; padding: 3px 10px; }
+.resolutions p { color: var(--ink-2); font-size: 15px; line-height: 1.85; }
+.resolutions p + p { margin-top: 8px; }
+.meeting-foot { background: var(--soft); padding: 22px 36px; font-size: 15px; color: var(--ink-2); }
+
 /* ---------- Footer ---------- */
 .site-footer { border-top: 1px solid var(--line); padding: 48px 0 36px; }
 .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 32px; }
@@ -310,6 +336,7 @@ a.card:hover { border-color: var(--blue); }
   .hbtn { display: none; }
   .hero .wrap, .feat, .visit .wrap, .split, .split.wide, .now { grid-template-columns: 1fr; gap: 36px; }
   .cards, .cards.two, .summary-grid { grid-template-columns: 1fr; }
+  .meeting-grid { grid-template-columns: 1fr; gap: 36px; }
   .who-g, .who-g.three { grid-template-columns: 1fr 1fr; }
   .who-g > div, .who-g > div + div { padding: 24px 16px 18px 0; border-left: 0; }
   .who-g > div:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
@@ -352,5 +379,10 @@ a.card:hover { border-color: var(--blue); }
   .book h3 { font-size: 21px; }
   .summary-grid .card p { text-align: left; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+  .meeting-head { padding: 26px 22px; }
+  .meeting-head h3 { font-size: 24px; }
+  .meeting-grid { padding: 26px 22px; }
+  .meeting-meta { grid-template-columns: 80px 1fr; }
+  .meeting-foot { padding: 20px 22px; }
   .archive li a { grid-template-columns: 1fr; gap: 2px; padding: 16px 2px; }
 }
