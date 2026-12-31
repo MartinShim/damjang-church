@@ -180,7 +180,7 @@ def r_book(b):
   <h3>%s의 책 &lt;%s&gt;</h3>
   <p class="by">%s</p>
   %s
-</div>""" % (e(bk["month"]), e(bk["title"]), e(bk["author"]), ps)
+</div>""" % (e(bk["month"]), e(bk["title"]), e((bk["subtitle"] + " · " if bk.get("subtitle") else "") + bk["author"]), ps)
 
 
 def r_devotion(b):
@@ -376,6 +376,7 @@ def build():
         m = dict(l.split(": ", 1) for l in meta.strip().splitlines())
         if fname == "worship.html":
             body = body.replace("{{ORDER_DATE}}", "%s 주보 기준" % ko_date(latest["date"]))
+            body = body.replace("{{BOOK}}", "%s &lt;%s&gt;" % (e(latest["book"]["author"]), e(latest["book"]["title"])))
             body = body.replace("{{ORDER}}", r_order(latest, "news.html"))
         if fname == "events.html":
             body = body.replace("{{EVENTS}}", r_events_page(events, date.today()))
